@@ -36,7 +36,8 @@ jobs:
               'https://v3b.fal.media/files/b/0ab5d99a/H6h7zDjInsDzFR7iiajvR_17481.png' -o /tmp/myeongji-art.png
             curl --retry 3 --fail --location --silent --show-error \
               'https://v3b.fal.media/files/b/0ab5d99a/HTdy4xCgdL99Ec0fXfRJv_17415.mp4' -o /tmp/myeongji-original.mp4
-            python -m pip install --quiet pillow
+            python -m pip install --quiet pillow imageio-ffmpeg
+            FFMPEG="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
             python - <<'PY'
           from PIL import Image, ImageFilter, ImageEnhance
           from pathlib import Path
@@ -54,9 +55,9 @@ jobs:
           bg=ImageEnhance.Brightness(bg.filter(ImageFilter.GaussianBlur(21))).enhance(.45)
           bg.save('assets/myeongji-atmosphere.webp','WEBP',quality=72)
           PY
-            ffmpeg -hide_banner -loglevel error -y -i /tmp/myeongji-original.mp4 -vn \
+            "$FFMPEG" -hide_banner -loglevel error -y -i /tmp/myeongji-original.mp4 -vn \
               -codec:a libmp3lame -qscale:a 5 assets/myeongji-track.mp3
-            ffmpeg -hide_banner -loglevel error -y -i /tmp/myeongji-original.mp4 \
+            "$FFMPEG" -hide_banner -loglevel error -y -i /tmp/myeongji-original.mp4 \
               -vf "scale='min(480,iw)':-2" -c:v libx264 -crf 29 -preset veryfast \
               -c:a aac -b:a 96k -movflags +faststart assets/original-video.mp4
             test -s assets/myeongji-cover.webp
