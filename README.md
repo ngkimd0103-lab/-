@@ -1,33 +1,35 @@
 # 고명지 — THE BLUE FALL
 
-**팬메이드 시네마틱 앨범 사이트 / 2026**
+영화 같은 푸른 에너지 효과와 고명지 아트워크로 꾸민 **반응형 음악 앨범 웹사이트**입니다.
 
-고명지의 푸른 에너지 일러스트와 사용자 제공 음원으로 구성하는 반응형 앨범 페이지입니다.
+## 웹사이트 파일
+- `index.html`, `style.css`, `script.js`: 완성형 사이트
+- `assets/myeongji-cover.webp`, `assets/myeongji-cover-small.webp`, `assets/myeongji-cover-medium.webp`: 커버 아트
+- `assets/myeongji-atmosphere.webp`: 분위기 배경
+- `assets/myeongji-track.mp3`: 사용자 업로드 영상에서 추출한 음악
+- `assets/original-video.mp4`: 최적화한 원본 영상
+- `assets/favicon.svg`: 사이트 아이콘
 
-## 구성
+GitHub에는 **페이지 코드와 모든 이미지·음원·영상 파일이 업로드되어 있습니다.**
 
-- `index.html` — GitHub에서 바로 수정 가능한 랜딩 페이지.
-- `assets/myeongji-cover.webp` — 제공된 앨범 아트워크.
-- `assets/myeongji-track.mp3` — 사용자가 제공한 영상에서 추출한 오디오.
-- `assets/original-video.mp4` — 원본 영상의 웹 최적화 버전.
-- `style.css` / `script.js` — ZIP 안의 고급 전체 버전에서 분리된 스타일과 기능.
-- 고급 전체 버전에는 비주얼 아카이브, 영상 모달, 음원 다운로드, 모바일 최적화, 애니메이션 등이 있습니다.
+## 공개 웹사이트 열기 — GitHub Pages 최초 설정
 
-## 완성된 버전 올리는 방법
+**주의:** 현재 GitHub Pages가 아직 활성화되지 않아 자동 배포가 완료되지 않았습니다. Actions 작업이 `Resource not accessible by integration` 오류로 실패했습니다. 이는 GitHub App 토큰에 사이트 생성 권한이 없어서 생기는 문제이며, 파일 자체의 오류는 아닙니다.
 
-1. ChatGPT 대화에서 전달된 `myeongji_blue_fall_album_site.zip`을 다운로드하고 압축을 풉니다.
-2. 압축을 풀면 `myeongji_album` 폴더 안에 `index.html`, `style.css`, `script.js`, `assets` 폴더가 있습니다.
-3. **이 폴더 안의 파일과 assets 폴더를 저장소 루트**에 업로드합니다. 기존 `index.html`은 전체 버전으로 교체합니다.
-4. GitHub 저장소의 Settings → Pages → Build and deployment → **GitHub Actions**를 선택합니다.
-5. Pages 작업이 완료되면 이 저장소의 Pages URL로 열립니다.
+관리자 계정으로 아래 설정을 한 번만 변경하세요.
 
-> 연결된 GitHub 기능은 이미지와 영상 같은 로컬 바이너리 파일을 업로드하지 못하므로, 먼저 동작하는 HTML 소스를 커밋했습니다. 음원·아트워크가 포함된 완성본은 ZIP에 들어 있습니다. 미디어 업로드 전에는 GitHub 페이지의 재생 버튼이 작동하지 않을 수 있습니다.
+1. [이 저장소의 GitHub Pages 설정](https://github.com/ngkimd0103-lab/-/settings/pages) 열기
+2. **Build and deployment** → **Source** → **GitHub Actions** 선택 및 저장
+3. [Actions](https://github.com/ngkimd0103-lab/-/actions/workflows/pages.yml) → **Run workflow** → **Run workflow**
+4. 실행에 성공하면 **https://ngkimd0103-lab.github.io/-/** 에서 페이지 확인 가능
 
-## 사용한 실제 곡
+사이트 코드 수정 후에는 자동으로 다시 배포됩니다.
 
-- 곡 제목: **고명지의 패배 (코이시는 떠났다)**
-- 길이: 약 93초
-- 스타일: Korean comedic diss rap / aggressive drill & trap
-- [원본 Suno 곡 페이지](https://suno.com/song/398c0be8-a0d5-4c75-b22f-bc67f1dac443)
+## 음원 출처 및 소개
 
-사이트명 **THE BLUE FALL**은 이 페이지를 위해 정한 연출용 프로젝트 제목이며, 음원이 정식 발매되었다는 뜻은 아닙니다.
+- 제공받은 이미지 `17481.png`을 커버 아트로 활용
+- 제공받은 영상 `17415.mp4`의 음악을 추출해 플레이어에 연결
+- 앨범 콘셉트: THE BLUE FALL
+- 원본 Suno 곡: [고명지의 패배 (코이시는 떠났다)](https://suno.com/song/398c0be8-a0d5-4c75-b22f-bc67f1dac443)
+
+팬메이드 개인 창작 앨범 컨셉 페이지이며, 공식 발매 웹사이트임을 뜻하지 않습니다.
