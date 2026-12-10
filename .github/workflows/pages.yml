@@ -1,26 +1,91 @@
-name: Deploy Blue Fall album to GitHub Pages
+name: Build and publish Myeongji album
+
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "assets/**"
   workflow_dispatch:
+
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
+
 concurrency:
-  group: pages
+  group: blue-fall-pages
   cancel-in-progress: true
+
 jobs:
   deploy:
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Checkout website
+        uses: actions/checkout@v4
+
+      - name: Build and save album artwork and track
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          if [ ! -s assets/myeongji-cover.webp ] || [ ! -s assets/myeongji-track.mp3 ] || [ ! -s assets/original-video.mp4 ]; then
+            curl --retry 3 --fail --location --silent --show-error \
+              'https://v3b.fal.media/files/b/0ab5d99a/H6h7zDjInsDzFR7iiajvR_17481.png' -o /tmp/myeongji-art.png
+            curl --retry 3 --fail --location --silent --show-error \
+              'https://v3b.fal.media/files/b/0ab5d99a/HTdy4xCgdL99Ec0fXfRJv_17415.mp4' -o /tmp/myeongji-original.mp4
+            python -m pip install --quiet pillow
+            python - <<'PY'
+          from PIL import Image, ImageFilter, ImageEnhance
+          from pathlib import Path
+          src=Image.open('/tmp/myeongji-art.png').convert('RGB')
+          for name,width,quality in [
+              ('myeongji-cover.webp',1000,87),
+              ('myeongji-cover-medium.webp',640,80),
+              ('myeongji-cover-small.webp',280,77)
+          ]:
+              pic=src.copy()
+              pic.thumbnail((width,2000))
+              pic.save(Path('assets')/name,'WEBP',quality=quality,method=5)
+          bg=src.copy()
+          bg.thumbnail((650,1200))
+          bg=ImageEnhance.Brightness(bg.filter(ImageFilter.GaussianBlur(21))).enhance(.45)
+          bg.save('assets/myeongji-atmosphere.webp','WEBP',quality=72)
+          PY
+            ffmpeg -hide_banner -loglevel error -y -i /tmp/myeongji-original.mp4 -vn \
+              -codec:a libmp3lame -qscale:a 5 assets/myeongji-track.mp3
+            ffmpeg -hide_banner -loglevel error -y -i /tmp/myeongji-original.mp4 \
+              -vf "scale='min(480,iw)':-2" -c:v libx264 -crf 29 -preset veryfast \
+              -c:a aac -b:a 96k -movflags +faststart assets/original-video.mp4
+            test -s assets/myeongji-cover.webp
+            test -s assets/myeongji-track.mp3
+            test -s assets/original-video.mp4
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/
+            git commit -m "Include album artwork, audio and video assets" || true
+            git push origin HEAD:main
+          fi
+
+      - name: Prepare Pages site
+        uses: actions/configure-pages@v5
         with:
-          path: .
-      - id: deployment
+          enablement: true
+
+      - name: Stage static site
+        run: |
+          mkdir -p _site
+          cp index.html style.css script.js _site/
+          cp -R assets _site/assets
+          touch _site/.nojekyll
+
+      - name: Upload Pages build
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publish
+        id: deployment
         uses: actions/deploy-pages@v4
